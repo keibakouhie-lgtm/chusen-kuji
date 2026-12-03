@@ -51,11 +51,14 @@ button{cursor:pointer;border:0;background:none}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 /* overlay */
-.ov{position:fixed;inset:0;background:rgba(20,20,24,.5);display:grid;place-items:center;z-index:20;padding:20px}
+.ov{position:fixed;inset:0;background:rgba(20,20,24,.5);display:grid;place-items:center;z-index:20;padding:20px;opacity:0;transition:opacity .25s}
+.ov.on{opacity:1}
 .ov[hidden]{display:none}
-.box{width:min(86vw,420px);aspect-ratio:1;border-radius:26px;display:grid;place-items:center;position:relative;overflow:hidden}
-.box.drum{background:var(--c)}
-.box.res{background:#fff;color:var(--c)}
+.box{width:min(86vw,420px);aspect-ratio:1;border-radius:26px;display:grid;place-items:center;position:relative;background:var(--c)}
+.rv{position:absolute;inset:0;border-radius:26px;background:#fff;color:var(--c);display:grid;place-items:center;clip-path:circle(0 at 50% 44%)}
+.rv canvas{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none;transition:opacity 1.5s ease .4s}
+.rv canvas.fade{opacity:0}
+.rv .big{position:relative;transform-origin:50% 44%}
 .box svg{width:90%;height:90%}
 .spin{transform-origin:100px 88px;animation:spin .8s linear infinite}
 .tumble{transform-origin:100px 88px;animation:rock .4s ease-in-out infinite alternate}
@@ -127,7 +130,6 @@ textarea.in{min-height:130px;font-weight:500;font-size:16px;resize:vertical;line
 <div class="ov" id="ov" hidden>
   <div class="box drum" id="box"></div>
 </div>
-<canvas id="fx"></canvas>
 
 <section class="sh" id="sh" aria-label="抽選イベント設定">
   <div class="hd">
@@ -228,9 +230,9 @@ function tone(f,d,v=.07,type='triangle'){if(!S.snd)return;try{ac=ac||new AudioCo
 const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,.09),i*110));
 
 // drum art
-const BALLS=[['#09a6d8',52,96],['#ffcb05',70,90],['#08559a',60,116],['#ff8fcf',82,124],['#3cff0a',104,138],['#ff8fcf',128,128],['#09a6d8',140,108],['#ffcb05',126,100],['#08559a',142,82],['#3cff0a',132,60]];
-const drumSVG=()=>`<svg viewBox="0 0 200 200" aria-label="抽選中"><g class="tumble">${BALLS.map(([c,x,y])=>`<circle cx="${x}" cy="${y}" r="17" fill="${c}"/>`).join('')}</g><g class="spin" fill="none" stroke="#fff"><circle cx="100" cy="88" r="76" stroke-width="7"/><path d="M100 88l29-62M100 88l-75-7M100 88l35 70" stroke-width="3.5"/><circle cx="100" cy="88" r="12" stroke-width="5" fill="var(--c)"/></g><path d="M86 163l-12 30M114 163l12 30M60 193h80" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
-
+const BCOL=['#09a6d8','#ffcb05','#08559a','#ff8fcf','#3cff0a'];
+const REST=[[-20,44],[10,44],[-44,34],[38,38],[-52,16],[-26,26],[4,28],[30,22],[54,12],[-38,2],[-12,8],[16,6],[42,-4],[-22,-12]];
+const drumSVG=()=>`<svg viewBox="0 0 200 200" aria-label="抽選中"><g id="balls">${REST.map((p,i)=>`<circle r="15.5" fill="${BCOL[i%5]}" cx="${100+p[0]}" cy="${88+p[1]}"/>`).join('')}</g><g id="wheel" fill="none" stroke="#fff"><circle cx="100" cy="88" r="76" stroke-width="7"/><path d="M100 88V12M100 88l66 38M100 88l-66 38" stroke-width="3.5"/><circle cx="100" cy="88" r="11" stroke-width="5" fill="var(--c)"/></g><path d="M86 163l-12 30M114 163l12 30M60 193h80" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
 function bigFont(v){const n=String(v).length;return n<=2?'clamp(110px,40vw,190px)':n<=4?'clamp(80px,26vw,140px)':n<=7?'clamp(44px,13vw,72px)':'clamp(30px,8vw,46px)'}
 
 function run(n){
@@ -240,42 +242,63 @@ function run(n){
   const out=pick(Math.min(n,left));if(!out||!out.length)return;
   busy=true;setBtns();
   const ov=$('ov'),box=$('box');
-  const show=()=>{
-    S.res.push(...out);fresh=new Set(out.map((_,i)=>S.res.length-out.length+i));save();render();
-    box.className='box res';
-    box.innerHTML=out.length===1?`<div class="big" style="font-size:${bigFont(out[0])}">${esc(out[0])}</div><small>タップして閉じる</small>`:`<div class="big" style="font-size:clamp(40px,12vw,64px)">${out.length}件<br><span style="font-size:.45em">抽選しました</span></div><small>タップして閉じる</small>`;
-    fanfare();confetti();
-    busy=false;setBtns();
+  const label=out.length===1?`<div class="big" style="font-size:${bigFont(out[0])}">${esc(out[0])}</div>`:`<div class="big" style="font-size:clamp(40px,12vw,64px)">${out.length}件<br><span style="font-size:.45em">抽選しました</span></div>`;
+  box.innerHTML=drumSVG()+`<div class="rv" id="rv"><canvas id="cf"></canvas>${label}</div>`;
+  ov.hidden=false;requestAnimationFrame(()=>ov.classList.add('on'));
+  const rv=$('rv'),big=rv.querySelector('.big'),cf=$('cf');
+  const commit=()=>{S.res.push(...out);fresh=new Set(out.map((_,i)=>S.res.length-out.length+i));save();render()};
+  const reveal=(instant)=>{
+    confetti(cf);fanfare();
+    if(instant){rv.style.clipPath='none'}else{
+      const t0=performance.now(),D=450;
+      const grow=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+        rv.style.clipPath=`circle(${6+e*80}% at 50% 44%)`;big.style.transform=`scale(${.28+.72*e})`;
+        if(k<1)requestAnimationFrame(grow);else{rv.style.clipPath='none';big.style.transform=''}};
+      requestAnimationFrame(grow);
+    }
+    setTimeout(()=>cf.classList.add('fade'),instant?60:500);
+    commit();busy=false;setBtns();
   };
-  ov.hidden=false;
-  if(reduce()){show();return}
-  box.className='box drum';box.innerHTML=drumSVG();
-  let k=0;const iv=setInterval(()=>{tone(700+rnd(300),.05,.04,'square');if(++k>12)clearInterval(iv)},100);
-  setTimeout(show,1400);
+  if(reduce())return reveal(true);
+  // drum: wheel spins, balls tumble, then settle and the result pops out of the hub
+  const wheel=$('wheel'),balls=[...$('balls').children];
+  const P=REST.map(()=>({ph:Math.random()*6.28,k:.55+Math.random()*.5,f:2+Math.random()*3,p:Math.random()*6.28}));
+  const T_IN=250,T_SPIN=2200,T_SET=2700,start=performance.now();let ang=0,last=start,tick=0;
+  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  const frame=now=>{
+    const t=now-start,dt=(now-last)/1000;last=now;
+    const w=t<T_IN?0:t<T_IN+300?9*ease((t-T_IN)/300):t<T_SPIN?9:t<T_SET?9*(1-ease((t-T_SPIN)/(T_SET-T_SPIN))):0;
+    ang+=w*dt;
+    const blend=t<T_IN?0:t<T_SPIN?ease((t-T_IN)/350):1-ease((t-T_SPIN)/(T_SET-T_SPIN));
+    wheel.setAttribute('transform',`rotate(${ang*57.3} 100 88)`);
+    balls.forEach((b,i)=>{const q=P[i],r0=REST[i];
+      const phi=q.ph+ang*q.k,rr=22+35*(.5+.5*Math.sin(t/1000*q.f+q.p));
+      const x=r0[0]*(1-blend)+Math.cos(phi)*rr*blend,y=r0[1]*(1-blend)+Math.sin(phi)*rr*blend;
+      b.setAttribute('cx',(100+x).toFixed(1));b.setAttribute('cy',(88+y).toFixed(1))});
+    if(w>1&&now-tick>110){tick=now;tone(650+rnd(350),.04,.035,'square')}
+    if(t<T_SET+120)requestAnimationFrame(frame);else reveal(false);
+  };
+  requestAnimationFrame(frame);
 }
-$('ov').onclick=()=>{if(busy)return;$('ov').hidden=true;stopFx()};
+$('ov').onclick=()=>{if(busy)return;const ov=$('ov');ov.classList.remove('on');setTimeout(()=>{ov.hidden=true},250)};
 
-// confetti
-const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
-function confetti(){
-  // static confetti like the original: drawn once around and over the result card
-  const d=devicePixelRatio||1,W=cv.width=innerWidth*d,H=cv.height=innerHeight*d;
-  cx.clearRect(0,0,W,H);
-  const r=$('box').getBoundingClientRect(),bx=r.left*d,by=r.top*d,bw=r.width*d,bh=r.height*d;
+// confetti: static, drawn once inside the result layer, then fades out
+function confetti(cv){
+  const cx=cv.getContext('2d'),d=devicePixelRatio||1,rc=cv.getBoundingClientRect();
+  const W=cv.width=Math.round(rc.width*d),H=cv.height=Math.round(rc.height*d);
+  const m=.14/1.28,bx=W*m,by=H*m,bw=W-2*bx,bh=H-2*by;
   const cols=['#ff8fb8','#ffd54a','#45b8e6','#86ef5c','#ff4d6d','#3d6fb6'],R=()=>Math.random();
-  const spot=()=>{for(;;){const x=bx-bw*.1+R()*bw*1.2,y=by-bh*.12+R()*bh*1.24;if(Math.abs(x-bx-bw/2)>bw*.27||Math.abs(y-by-bh/2)>bh*.2)return[x,y]}};
-  for(let i=0;i<70;i++){const[x,y]=spot(),w=(14+R()*22)*d,h=(8+R()*12)*d;
+  const spot=()=>{for(;;){const x=bx-bw*.08+R()*bw*1.16,y=by-bh*.1+R()*bh*1.2;if(Math.abs(x-bx-bw/2)>bw*.26||Math.abs(y-by-bh*.44)>bh*.17)return[x,y]}};
+  for(let i=0;i<110;i++){const[x,y]=spot(),w=(10+R()*16)*d,h=(6+R()*9)*d;
     cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.transform(1,0,(R()-.5)*1.2,Math.max(.25,R()),0,0);
-    cx.globalAlpha=.25+R()*.3;cx.fillStyle=cols[rnd(cols.length)];
+    cx.globalAlpha=.45+R()*.4;cx.fillStyle=cols[rnd(cols.length)];
     cx.beginPath();cx.moveTo(-w/2,0);cx.lineTo(0,-h/2);cx.lineTo(w/2,0);cx.lineTo(0,h/2);cx.closePath();cx.fill();cx.restore()}
-  for(let i=0;i<8;i++){const[x,y]=spot(),L=(90+R()*90)*d,A=(12+R()*16)*d,lo=.6+R()*1.2,ph=R()*6.28;
-    cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.globalAlpha=.4+R()*.3;
-    cx.strokeStyle=cols[rnd(cols.length)];cx.lineWidth=(6+R()*3)*d;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
-    for(let j=0;j<=70;j++){const t=j/70,xx=t*L-L/2-A*1.15*Math.sin(t*lo*6.283+ph),yy=A*Math.cos(t*lo*6.283+ph);j?cx.lineTo(xx,yy):cx.moveTo(xx,yy)}
+  for(let i=0;i<16;i++){const[x,y]=spot(),L=(50+R()*60)*d,A=(6+R()*10)*d,lo=.6+R()*1.4,ph=R()*6.28;
+    cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.globalAlpha=.7+R()*.3;
+    cx.strokeStyle=cols[rnd(cols.length)];cx.lineWidth=(3+R()*2.5)*d;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
+    for(let j=0;j<=60;j++){const t=j/60,xx=t*L-L/2-A*1.15*Math.sin(t*lo*6.283+ph),yy=A*Math.cos(t*lo*6.283+ph);j?cx.lineTo(xx,yy):cx.moveTo(xx,yy)}
     cx.stroke();cx.restore()}
 }
-function stopFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height)}
-
 function setBtns(){const full=S.res.length>=S.slots;$('drawBtn').disabled=busy||full;$('allBtn').disabled=busy||full;$('resetBtn').disabled=busy}
 function render(){
   document.documentElement.style.setProperty('--c',S.color);document.querySelector('meta[name=theme-color]').content=S.color;$('sndBtn').classList.toggle('muted',!S.snd);$('sortBtn').setAttribute('aria-pressed',!!S.sort);
@@ -353,7 +376,7 @@ $('rsSave').onclick=()=>{
   if(R.rig.some(r=>r.n>S.slots))toast('枠の数より後の回の指定は使われません');else toast('保存しました');
   S.rigOn=R.rigOn;S.rig=R.rig;save();$('rs').classList.remove('on');
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sh').classList.remove('on');$('rs').classList.remove('on');if(!busy){$('ov').hidden=true;stopFx()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sh').classList.remove('on');$('rs').classList.remove('on');if(!busy){$('ov').classList.remove('on');$('ov').hidden=true}}});
 render();
 }
 </script>
