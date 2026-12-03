@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e94f6a">
 <title>抽選くじ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&display=swap" rel="stylesheet">
@@ -21,23 +22,30 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 .hd{background:var(--c);color:#fff;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;padding:8px 6px;position:sticky;top:0;z-index:5}
+.hd.top{position:relative;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:10px 14px 26px;margin-bottom:-18px}
+.pill{display:flex;gap:2px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.08)}
+.pill .ib{width:46px;height:42px;position:relative}
+.pill .ib svg{width:24px;height:24px}
+.mute{position:absolute;left:10px;right:10px;top:50%;height:2.5px;background:#fff;transform:rotate(-40deg);border-radius:2px;display:none;box-shadow:0 0 0 1.5px var(--c)}
+.muted .mute{display:block}
 .hd h1{margin:0;font-size:18px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:#fff;margin:auto}
 .ib svg{width:26px;height:26px}
-.grid{flex:1;max-width:760px;width:100%;margin:0 auto;padding:16px 16px 150px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.wrap2{flex:1;background:var(--bg);border-radius:20px 20px 0 0;position:relative;z-index:6}
+.grid{max-width:760px;width:100%;margin:0 auto;padding:18px 16px 170px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
 @media(min-width:620px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.cell{background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:10px;min-height:80px;padding:6px 6px 8px;display:flex;flex-direction:column}
+.cell{background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:9px;min-height:80px;padding:6px 6px 8px;display:flex;flex-direction:column}
 .cell i{font-style:normal;font-size:13px;font-weight:400;color:var(--mute);line-height:1;font-family:var(--numf)}
 .cell b{flex:1;display:grid;place-items:center;font-family:var(--numf);font-size:clamp(22px,6.4vw,30px);font-weight:800;text-align:center;line-height:1.15;overflow-wrap:anywhere}
 .cell b.s{font-size:clamp(14px,3.8vw,17px)}
-.cell.new{box-shadow:0 0 0 3px var(--c)}
+.cell.new{}
 .cell.new b{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .cell.empty{background:var(--empty)}.cell.empty b{color:var(--mute)}
-.dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:clamp(14px,5vw,32px);padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
-.rb{width:96px;height:96px;border-radius:50%;background:var(--empty);font-weight:700;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
-.rb.all{color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
-.rb.main{width:124px;height:124px;background:var(--c);color:#fff;font-size:24px;font-weight:800;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.dock{z-index:8;position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:clamp(14px,5vw,32px);padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.rb{width:100px;height:100px;border-radius:50%;background:var(--empty);font-weight:700;font-size:17px;color:#3d4250}
+.rb.all{color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.rb.main{width:124px;height:124px;background:var(--c);color:#fff;font-size:24px;font-weight:800;}
 .rb:active{transform:scale(.95)}
 .rb:disabled{opacity:.45;cursor:default;transform:none}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
@@ -47,14 +55,14 @@ button{cursor:pointer;border:0;background:none}
 .ov[hidden]{display:none}
 .box{width:min(86vw,420px);aspect-ratio:1;border-radius:26px;display:grid;place-items:center;position:relative;overflow:hidden}
 .box.drum{background:var(--c)}
-.box.res{background:#fff;color:var(--c);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.box.res{background:#fff;color:var(--c)}
 .box svg{width:90%;height:90%}
 .spin{transform-origin:100px 88px;animation:spin .8s linear infinite}
 .tumble{transform-origin:100px 88px;animation:rock .4s ease-in-out infinite alternate}
 @keyframes rock{from{transform:rotate(-14deg)}to{transform:rotate(22deg) translateY(-3px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.big{font-family:var(--numf);font-weight:800;line-height:1;text-align:center;padding:16px;overflow-wrap:anywhere}
-.box small{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#9a9ca5;font-size:13px}
+.big{font-family:ui-rounded,"SF Pro Rounded",var(--numf);font-weight:800;line-height:1;text-align:center;padding:16px;overflow-wrap:anywhere}
+.box small{display:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:21}
 @media(prefers-reduced-motion:reduce){.spin,.tumble,.cell.new b,.box.res{animation:none}}
 /* settings sheet */
@@ -95,13 +103,19 @@ textarea.in{min-height:130px;font-weight:500;font-size:16px;resize:vertical;line
 </style>
 </head>
 <body>
-<header class="hd">
-  <button class="ib" id="copyBtn" aria-label="結果をコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+<header class="hd top">
+  <div class="pill">
+    <button class="ib" id="copyBtn" aria-label="結果をコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="ib" id="sndBtn" aria-label="効果音"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 6h9v1.8h-9zM2.5 10h9v1.8h-9zM2.5 14h6v1.8h-6z"/><path d="M14 4.5l7-1.5v3.2l-4.6 1V17a3.3 3.3 0 1 1-2.4-3.2z"/></svg><i class="mute"></i></button>
+  </div>
   <h1 id="ttl"></h1>
-  <button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  <div class="pill">
+    <button class="ib" id="sortBtn" aria-label="並べ替え" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg></button>
+    <button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
 </header>
 
-<main class="grid" id="grid" aria-live="polite"></main>
+<div class="wrap2"><main class="grid" id="grid" aria-live="polite"></main></div>
 
 <div class="dock">
   <button class="rb all" id="allBtn">一括抽選</button>
@@ -244,54 +258,40 @@ $('ov').onclick=()=>{if(busy)return;$('ov').hidden=true;stopFx()};
 // confetti
 const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
 function confetti(){
-  if(reduce())return;
+  // static confetti like the original: drawn once around and over the result card
   const d=devicePixelRatio||1,W=cv.width=innerWidth*d,H=cv.height=innerHeight*d;
-  const cols=['#ff8fb8','#ffd54a','#45b8e6','#86ef5c','#ff4d6d','#3d6fb6'];
-  const cx0=W/2,cy0=H*.48,R=()=>Math.random();
-  parts=[];
-  for(let i=0;i<110;i++){const a=R()*6.283,sp=(4+R()*14)*d;
-    parts.push({k:'p',x:cx0+(R()-.5)*W*.2,y:cy0+(R()-.5)*H*.1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6*d,r:R()*6.28,vr:(R()-.5)*.2,
-      w:(16+R()*22)*d,h:(10+R()*12)*d,sk:(R()-.5)*1.2,c:cols[rnd(cols.length)],al:.5+R()*.4,f:R()*6.28,vf:.05+R()*.12})}
-  for(let i=0;i<12;i++){const a=R()*6.283,sp=(5+R()*12)*d;
-    parts.push({k:'r',x:cx0+(R()-.5)*W*.3,y:cy0+(R()-.5)*H*.15,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-8*d,r:R()*6.28,vr:(R()-.5)*.05,
-      L:(90+R()*80)*d,A:(14+R()*14)*d,loops:.7+R()*1.1,lw:(6+R()*3)*d,c:cols[rnd(cols.length)],al:.8+R()*.15,ph:R()*6.28})}
-  cancelAnimationFrame(raf);
-  const step=()=>{
-    cx.clearRect(0,0,W,H);let alive=0;
-    for(const p of parts){
-      p.vy+=.22*d;p.vx*=.96;p.vy*=.96;
-      p.vy=Math.min(p.vy,(p.k==='r'?2.6:3.4)*d);
-      p.x+=p.vx+Math.sin((p.f||p.ph)+p.y*.004)*.6*d;p.y+=p.vy;p.r+=p.vr;
-      if(p.y>H+200*d)continue;alive++;
-      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=p.al;
-      if(p.k==='p'){p.f+=p.vf;const sy=Math.cos(p.f);cx.transform(1,0,p.sk,1,0,0);cx.scale(1,sy);cx.fillStyle=p.c;
-        cx.beginPath();cx.moveTo(-p.w/2,0);cx.lineTo(0,-p.h/2);cx.lineTo(p.w/2,0);cx.lineTo(0,p.h/2);cx.closePath();cx.fill()}
-      else{p.ph+=.06;cx.strokeStyle=p.c;cx.lineWidth=p.lw;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
-        const N=70,w=p.loops*6.283;
-        for(let j=0;j<=N;j++){const t=j/N,x=t*p.L-p.L/2-p.A*1.15*Math.sin(t*w+p.ph),y=p.A*Math.cos(t*w+p.ph);j?cx.lineTo(x,y):cx.moveTo(x,y)}
-        cx.stroke()}
-      cx.restore();
-    }
-    if(alive)raf=requestAnimationFrame(step);else cx.clearRect(0,0,W,H);
-  };
-  step();
+  cx.clearRect(0,0,W,H);
+  const r=$('box').getBoundingClientRect(),bx=r.left*d,by=r.top*d,bw=r.width*d,bh=r.height*d;
+  const cols=['#ff8fb8','#ffd54a','#45b8e6','#86ef5c','#ff4d6d','#3d6fb6'],R=()=>Math.random();
+  const spot=()=>{for(;;){const x=bx-bw*.1+R()*bw*1.2,y=by-bh*.12+R()*bh*1.24;if(Math.abs(x-bx-bw/2)>bw*.27||Math.abs(y-by-bh/2)>bh*.2)return[x,y]}};
+  for(let i=0;i<70;i++){const[x,y]=spot(),w=(14+R()*22)*d,h=(8+R()*12)*d;
+    cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.transform(1,0,(R()-.5)*1.2,Math.max(.25,R()),0,0);
+    cx.globalAlpha=.25+R()*.3;cx.fillStyle=cols[rnd(cols.length)];
+    cx.beginPath();cx.moveTo(-w/2,0);cx.lineTo(0,-h/2);cx.lineTo(w/2,0);cx.lineTo(0,h/2);cx.closePath();cx.fill();cx.restore()}
+  for(let i=0;i<8;i++){const[x,y]=spot(),L=(90+R()*90)*d,A=(12+R()*16)*d,lo=.6+R()*1.2,ph=R()*6.28;
+    cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.globalAlpha=.4+R()*.3;
+    cx.strokeStyle=cols[rnd(cols.length)];cx.lineWidth=(6+R()*3)*d;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
+    for(let j=0;j<=70;j++){const t=j/70,xx=t*L-L/2-A*1.15*Math.sin(t*lo*6.283+ph),yy=A*Math.cos(t*lo*6.283+ph);j?cx.lineTo(xx,yy):cx.moveTo(xx,yy)}
+    cx.stroke();cx.restore()}
 }
 function stopFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height)}
 
 function setBtns(){const full=S.res.length>=S.slots;$('drawBtn').disabled=busy||full;$('allBtn').disabled=busy||full;$('resetBtn').disabled=busy}
 function render(){
-  document.documentElement.style.setProperty('--c',S.color);
+  document.documentElement.style.setProperty('--c',S.color);document.querySelector('meta[name=theme-color]').content=S.color;$('sndBtn').classList.toggle('muted',!S.snd);$('sortBtn').setAttribute('aria-pressed',!!S.sort);
   document.querySelector('meta[name=viewport]');
   $('ttl').textContent=S.title||'抽選イベント';
   const n=Math.max(S.slots,S.res.length);
   $('grid').innerHTML=Array.from({length:n},(_,i)=>{
-    const v=S.res[i],has=v!==undefined;
-    return `<div class="cell${has?'':' empty'}${fresh.has(i)?' new':''}"><i>${i+1}</i><b class="${has&&String(v).length>3?'s':''}">${has?esc(v):'?'}</b></div>`;
+    const list=S.sort?[...S.res].sort((a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'ja')):S.res;const v=list[i],has=v!==undefined;
+    return `<div class="cell${has?'':' empty'}${!S.sort&&fresh.has(i)?' new':''}"><i>${i+1}</i><b class="${has&&String(v).length>3?'s':''}">${has?esc(v):'?'}</b></div>`;
   }).join('');
   setBtns();
 }
 
 $('drawBtn').onclick=()=>run(1);
+$('sndBtn').onclick=()=>{S.snd=!S.snd;save();render();toast(S.snd?'効果音オン':'効果音オフ')};
+$('sortBtn').onclick=()=>{S.sort=!S.sort;save();render();toast(S.sort?'小さい順に表示':'引いた順に表示')};
 $('allBtn').onclick=()=>run(S.slots-S.res.length);
 let arm=0;
 $('resetBtn').onclick=()=>{
