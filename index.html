@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e94f6a">
+<meta name="theme-color" content="#ff345b">
 <title>抽選くじ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
    PICTURE: 当選枠のグリッド、抽選中は回る抽選器、当選時は大きな数字と紙吹雪
    COLOUR and TYPE: テーマ色ヘッダー＋明るいグレー地＋白いカード / M PLUS Rounded 1c 太字
    LAYOUT: ヘッダー → 4列グリッド → 下部に丸い3ボタン。設定は全画面シート */
-:root{--jp:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--numf:"Avenir Next","Figtree",var(--jp);color-scheme:light dark;--c:#e94f6a;--bg:light-dark(#fff,#141416);--empty:light-dark(#f4f4f5,#24252a);--ink:light-dark(#22242a,#f1f1f3);--mute:light-dark(#8a8d96,#9a9ca5);--card:light-dark(#fff,#24252a);--line:light-dark(#e3e3e8,#34353b);--dark:#353a45}
+:root{--jp:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--numf:"Avenir Next","Figtree",var(--jp);color-scheme:light dark;--c:#ff345b;--bg:light-dark(#fff,#141416);--empty:light-dark(#f4f4f5,#24252a);--ink:light-dark(#22242a,#f1f1f3);--mute:light-dark(#8a8d96,#9a9ca5);--card:light-dark(#fff,#24252a);--line:light-dark(#e3e3e8,#34353b);--dark:#353a45}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -172,11 +172,12 @@ textarea.in{min-height:130px;font-weight:500;font-size:16px;resize:vertical;line
 <script>
 {
 const $=id=>document.getElementById(id);
-const COLORS=['#e94f6a','#e8a03e','#f0c94c','#5ab89c','#5296d5','#8447a6','#adb3bd','#43924f','#e35a2b','#5cbcc6','#353a45'];
+const COLORS=['#ff345b','#e8a03e','#f0c94c','#5ab89c','#5296d5','#8447a6','#adb3bd','#43924f','#e35a2b','#5cbcc6','#353a45'];
 const SAMPLE='佐藤 美咲\n鈴木 大輔\n高橋 結衣\n田中 翔太\n伊藤 さくら\n渡辺 健\n山本 陽菜\n中村 蓮';
 const KEY='lucky-draw-v2';
 let S={title:'抽選イベント',mode:'num',min:1,max:100,list:SAMPLE,ex:'',color:COLORS[0],dup:false,slots:10,snd:true,res:[],rigOn:true,rig:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.res))S={...S,...s}}catch(e){}
+if(S.color==='#e94f6a')S.color='#ff345b';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
