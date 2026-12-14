@@ -13,7 +13,7 @@
    PICTURE: 当選枠のグリッド、抽選中は回る抽選器、当選時は大きな数字と紙吹雪
    COLOUR and TYPE: テーマ色ヘッダー＋明るいグレー地＋白いカード / M PLUS Rounded 1c 太字
    LAYOUT: ヘッダー → 4列グリッド → 下部に丸い3ボタン。設定は全画面シート */
-:root{--jp:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--numf:"Avenir Next","Figtree",var(--jp);color-scheme:light dark;--c:#ff345b;--bg:light-dark(#fff,#141416);--empty:light-dark(#f4f4f5,#24252a);--ink:light-dark(#22242a,#f1f1f3);--mute:light-dark(#8a8d96,#9a9ca5);--card:light-dark(#fff,#24252a);--line:light-dark(#e3e3e8,#34353b);--dark:#353a45}
+:root{--jp:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--numf:"Avenir Next","Figtree",var(--jp);--sys:-apple-system,BlinkMacSystemFont,"SF Pro Display","Figtree",var(--jp);--rnd:ui-rounded,"SF Pro Rounded","Figtree",var(--jp);color-scheme:light dark;--c:#ff345b;--bg:light-dark(#fff,#141416);--empty:light-dark(#f4f4f5,#24252a);--ink:light-dark(#22242a,#f1f1f3);--mute:light-dark(#8a8d96,#9a9ca5);--card:light-dark(#fff,#24252a);--line:light-dark(#e3e3e8,#34353b);--dark:#353a45}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -35,8 +35,8 @@ button{cursor:pointer;border:0;background:none}
 .grid{max-width:760px;width:100%;margin:0 auto;padding:18px 16px 170px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
 @media(min-width:620px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .cell{background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:9px;min-height:80px;padding:6px 6px 8px;display:flex;flex-direction:column}
-.cell i{font-style:normal;font-size:13px;font-weight:400;color:var(--mute);line-height:1;font-family:var(--numf)}
-.cell b{flex:1;display:grid;place-items:center;font-family:var(--numf);font-size:clamp(22px,6.4vw,30px);font-weight:800;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.cell i{font-style:normal;font-size:13px;font-weight:400;color:var(--mute);line-height:1;font-family:var(--sys)}
+.cell b{flex:1;display:grid;place-items:center;font-family:var(--sys);font-size:clamp(22px,6.4vw,30px);font-weight:800;text-align:center;line-height:1.15;overflow-wrap:anywhere}
 .cell b.s{font-size:clamp(14px,3.8vw,17px)}
 .cell.new{}
 .cell.new b{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -51,11 +51,11 @@ button{cursor:pointer;border:0;background:none}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 /* overlay */
-.ov{position:fixed;inset:0;background:rgba(20,20,24,.5);display:grid;place-items:center;z-index:20;padding:20px;opacity:0;transition:opacity .25s}
+.ov{position:fixed;inset:0;background:rgba(20,20,24,.5);display:grid;place-items:center;z-index:20;padding:12px;opacity:0;transition:opacity .25s}
 .ov.on{opacity:1}
 .ov[hidden]{display:none}
-.box{width:min(86vw,420px);aspect-ratio:1;border-radius:26px;display:grid;place-items:center;position:relative;background:var(--c)}
-.rv{position:absolute;inset:0;border-radius:26px;background:#fff;color:var(--c);display:grid;place-items:center;clip-path:circle(0 at 50% 44%)}
+.box{width:min(93vw,460px);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;position:relative;background:var(--c)}
+.rv{position:absolute;inset:0;border-radius:22px;background:#fff;color:var(--c);display:grid;place-items:center;clip-path:circle(0 at 50% 44%)}
 .rv canvas{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none;transition:opacity 1.5s ease .4s}
 .rv canvas.fade{opacity:0}
 .rv .big{position:relative;transform-origin:50% 44%}
@@ -64,7 +64,7 @@ button{cursor:pointer;border:0;background:none}
 .tumble{transform-origin:100px 88px;animation:rock .4s ease-in-out infinite alternate}
 @keyframes rock{from{transform:rotate(-14deg)}to{transform:rotate(22deg) translateY(-3px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.big{font-family:ui-rounded,"SF Pro Rounded",var(--numf);font-weight:800;line-height:1;text-align:center;padding:16px;overflow-wrap:anywhere}
+.big{font-family:var(--rnd);font-weight:700;line-height:1;text-align:center;padding:16px;overflow-wrap:anywhere}
 .box small{display:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:21}
 @media(prefers-reduced-motion:reduce){.spin,.tumble,.cell.new b,.box.res{animation:none}}
@@ -234,7 +234,7 @@ const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,.09
 const BCOL=['#09a6d8','#ffcb05','#08559a','#ff8fcf','#3cff0a'];
 const REST=[[-20,44],[10,44],[-44,34],[38,38],[-52,16],[-26,26],[4,28],[30,22],[54,12],[-38,2],[-12,8],[16,6],[42,-4],[-22,-12]];
 const drumSVG=()=>`<svg viewBox="0 0 200 200" aria-label="抽選中"><g id="balls">${REST.map((p,i)=>`<circle r="15.5" fill="${BCOL[i%5]}" cx="${100+p[0]}" cy="${88+p[1]}"/>`).join('')}</g><g id="wheel" fill="none" stroke="#fff"><circle cx="100" cy="88" r="76" stroke-width="7"/><path d="M100 88V12M100 88l66 38M100 88l-66 38" stroke-width="3.5"/><circle cx="100" cy="88" r="11" stroke-width="5" fill="var(--c)"/></g><path d="M86 163l-12 30M114 163l12 30M60 193h80" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
-function bigFont(v){const n=String(v).length;return n<=2?'clamp(110px,40vw,190px)':n<=4?'clamp(80px,26vw,140px)':n<=7?'clamp(44px,13vw,72px)':'clamp(30px,8vw,46px)'}
+function bigFont(v){const n=String(v).length;return n<=2?'clamp(120px,40vw,200px)':n<=4?'clamp(80px,26vw,140px)':n<=7?'clamp(44px,13vw,72px)':'clamp(30px,8vw,46px)'}
 
 function run(n){
   if(busy)return;
@@ -261,23 +261,19 @@ function run(n){
     commit();busy=false;setBtns();
   };
   if(reduce())return reveal(true);
-  // drum: wheel spins, balls tumble, then settle and the result pops out of the hub
+  // drum: wheel keeps spinning with the balls scattered inside; the result grows out of the hub while it spins
   const wheel=$('wheel'),balls=[...$('balls').children];
-  const P=REST.map(()=>({ph:Math.random()*6.28,k:.55+Math.random()*.5,f:2+Math.random()*3,p:Math.random()*6.28}));
-  const T_IN=250,T_SPIN=2200,T_SET=2700,start=performance.now();let ang=0,last=start,tick=0;
-  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  const P=balls.map((_,i)=>({ph:i*2.39996+Math.random()*.4,r:16+41*Math.sqrt((i+.5)/balls.length),k:1,f:3+Math.random()*4,p:Math.random()*6.28}));
+  const T_REV=2400,start=performance.now();let ang=0,last=start,tick=0,shown=false;
   const frame=now=>{
-    const t=now-start,dt=(now-last)/1000;last=now;
-    const w=t<T_IN?0:t<T_IN+300?9*ease((t-T_IN)/300):t<T_SPIN?9:t<T_SET?9*(1-ease((t-T_SPIN)/(T_SET-T_SPIN))):0;
-    ang+=w*dt;
-    const blend=t<T_IN?0:t<T_SPIN?ease((t-T_IN)/350):1-ease((t-T_SPIN)/(T_SET-T_SPIN));
+    const t=now-start,dt=Math.min(.05,(now-last)/1000);last=now;
+    ang+=7*dt;
     wheel.setAttribute('transform',`rotate(${ang*57.3} 100 88)`);
-    balls.forEach((b,i)=>{const q=P[i],r0=REST[i];
-      const phi=q.ph+ang*q.k,rr=22+35*(.5+.5*Math.sin(t/1000*q.f+q.p));
-      const x=r0[0]*(1-blend)+Math.cos(phi)*rr*blend,y=r0[1]*(1-blend)+Math.sin(phi)*rr*blend;
-      b.setAttribute('cx',(100+x).toFixed(1));b.setAttribute('cy',(88+y).toFixed(1))});
-    if(w>1&&now-tick>110){tick=now;tone(650+rnd(350),.04,.035,'square')}
-    if(t<T_SET+120)requestAnimationFrame(frame);else reveal(false);
+    balls.forEach((b,i)=>{const q=P[i],phi=q.ph+ang*q.k+.18*Math.sin(t/1000*q.f*.7+q.p),rr=Math.min(57,q.r+4*Math.sin(t/1000*q.f+q.p));
+      b.setAttribute('cx',(100+Math.cos(phi)*rr).toFixed(1));b.setAttribute('cy',(88+Math.sin(phi)*rr).toFixed(1))});
+    if(!shown&&now-tick>110){tick=now;tone(650+rnd(350),.04,.035,'square')}
+    if(!shown&&t>=T_REV){shown=true;reveal(false)}
+    if(t<T_REV+600&&!ov.hidden)requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }
@@ -289,12 +285,12 @@ function confetti(cv){
   const W=cv.width=Math.round(rc.width*d),H=cv.height=Math.round(rc.height*d);
   const m=.14/1.28,bx=W*m,by=H*m,bw=W-2*bx,bh=H-2*by;
   const cols=['#ff8fb8','#ffd54a','#45b8e6','#86ef5c','#ff4d6d','#3d6fb6'],R=()=>Math.random();
-  const spot=()=>{for(;;){const x=bx-bw*.08+R()*bw*1.16,y=by-bh*.1+R()*bh*1.2;if(Math.abs(x-bx-bw/2)>bw*.26||Math.abs(y-by-bh*.44)>bh*.17)return[x,y]}};
-  for(let i=0;i<110;i++){const[x,y]=spot(),w=(10+R()*16)*d,h=(6+R()*9)*d;
+  const spot=()=>{for(;;){const x=bx-bw*.08+R()*bw*1.16,y=by-bh*.13+R()*bh*1.26;if(Math.abs(x-bx-bw/2)>bw*.26||Math.abs(y-by-bh*.44)>bh*.17)return[x,y]}};
+  for(let i=0;i<150;i++){const[x,y]=spot(),w=(9+R()*14)*d,h=(6+R()*9)*d;
     cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.transform(1,0,(R()-.5)*1.2,Math.max(.25,R()),0,0);
     cx.globalAlpha=.45+R()*.4;cx.fillStyle=cols[rnd(cols.length)];
     cx.beginPath();cx.moveTo(-w/2,0);cx.lineTo(0,-h/2);cx.lineTo(w/2,0);cx.lineTo(0,h/2);cx.closePath();cx.fill();cx.restore()}
-  for(let i=0;i<16;i++){const[x,y]=spot(),L=(50+R()*60)*d,A=(6+R()*10)*d,lo=.6+R()*1.4,ph=R()*6.28;
+  for(let i=0;i<20;i++){const[x,y]=spot(),L=(50+R()*60)*d,A=(6+R()*10)*d,lo=.6+R()*1.4,ph=R()*6.28;
     cx.save();cx.translate(x,y);cx.rotate(R()*6.28);cx.globalAlpha=.7+R()*.3;
     cx.strokeStyle=cols[rnd(cols.length)];cx.lineWidth=(3+R()*2.5)*d;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
     for(let j=0;j<=60;j++){const t=j/60,xx=t*L-L/2-A*1.15*Math.sin(t*lo*6.283+ph),yy=A*Math.cos(t*lo*6.283+ph);j?cx.lineTo(xx,yy):cx.moveTo(xx,yy)}
